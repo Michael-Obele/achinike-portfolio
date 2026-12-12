@@ -1,0 +1,11 @@
+[build]
+  command = "bun install --frozen-lockfile && bun run build"
+  publish = "build"
+
+# Runtime environment variables are set in the Netlify UI (Site
+# configuration > Environment variables), never committed:
+#   DATABASE_URL        Neon Postgres connection string
+#   BETTER_AUTH_SECRET  32+ random characters
+#   BETTER_AUTH_URL     https://<your-site>.netlify.app
+#   ADMIN_EMAIL         owner login email (dashboard owner pin)
+# ADMIN_PASSWORD is only needed locally to run `bun run seed`.

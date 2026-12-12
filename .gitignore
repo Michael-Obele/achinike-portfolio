@@ -1,0 +1,26 @@
+# Local plan copy. Source of truth lives in AI-Plans/plans/achinike-portfolio/
+/plan/
+
+node_modules
+/.svelte-kit
+/build
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+
+# Env
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+.nonstop/
