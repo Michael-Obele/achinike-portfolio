@@ -6,6 +6,7 @@
 		alt: string;
 		class?: string;
 		eager?: boolean;
+		fit?: 'cover' | 'contain';
 		fallbackHint?: string;
 	}
 
@@ -14,6 +15,7 @@
 		alt,
 		class: className = '',
 		eager = false,
+		fit = 'cover',
 		fallbackHint = 'Screenshot unavailable \u2014 open the GitHub repository to view it.'
 	}: Props = $props();
 
@@ -36,7 +38,7 @@
 		{alt}
 		loading={eager ? 'eager' : 'lazy'}
 		onerror={onError}
-		class="h-full w-full object-cover {className}"
+		class={fit === 'contain' ? "h-auto max-h-[34rem] w-full object-contain " + className : "h-full w-full object-cover " + className}
 	/>
 {:else}
 	<div

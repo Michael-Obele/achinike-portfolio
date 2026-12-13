@@ -112,8 +112,8 @@
 			<div class="mt-6 grid gap-4 sm:grid-cols-2">
 				{#each images as src, i (src + i)}
 					<figure>
-						<div class="aspect-[16/10] overflow-hidden rounded-xl border border-border bg-muted">
-							<SmartImage {src} alt={`Screenshot ${i + 1} of ${project.title}`} />
+						<div class="overflow-hidden rounded-xl border border-border bg-white">
+							<SmartImage {src} fit="contain" alt={`Screenshot ${i + 1} of ${project.title}`} />
 						</div>
 						<figcaption class="mt-1.5 text-xs text-muted-foreground">
 							Screenshot {i + 1} of {images.length}

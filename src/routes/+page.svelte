@@ -4,8 +4,10 @@
 	import EyeIcon from '@lucide/svelte/icons/eye';
 	import FolderGitIcon from '@lucide/svelte/icons/folder-git';
 	import GalleryDialog from '#lib/components/GalleryDialog.svelte';
+	import ProjectExhibit from '#lib/components/ProjectExhibit.svelte';
 	import Reveal from '#lib/components/Reveal.svelte';
 	import SmartImage from '#lib/components/SmartImage.svelte';
+	import { Button } from '#lib/components/ui/button';
 	import type { Project } from '#lib/server/seed';
 	import type { PageProps } from './$types';
 
@@ -134,7 +136,7 @@
 								{project.technologies.join(' · ')}
 							</span>
 							<span class="hidden aspect-[16/10] w-32 shrink-0 overflow-hidden rounded-sm border border-border bg-white md:block lg:w-40">
-								<SmartImage src={project.coverImageUrl} alt="" eager={i === 0} />
+								<SmartImage src={project.coverImageUrl} alt="" eager={i === 0} fit="contain" />
 							</span>
 						</a>
 					</li>
@@ -147,24 +149,13 @@
 	{#each projects as project, i (project.id)}
 		<article id={project.slug} class="scroll-mt-28 border-t border-border py-12 sm:py-14" aria-labelledby={`project-title-${i}`}>
 			<div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
-				<figure class="lg:col-span-6">
-					<button
-						type="button"
-						aria-label={`View all screenshots of ${project.title}`}
-						onclick={(event) => openGallery(project, event.currentTarget)}
-						class="block w-full cursor-pointer rounded-md border border-border bg-white p-2 text-left shadow-sm transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-					>
-						<span class="block aspect-[16/10] w-full overflow-hidden bg-muted">
-							<SmartImage src={project.coverImageUrl} alt={`Cover screenshot of ${project.title}`} eager={i === 0} />
-						</span>
-					</button>
-					<figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-muted-foreground">
-						<span>Exhibit {pad(i)} — {project.title}</span>
-						<span>Click to enlarge</span>
-					</figcaption>
-				</figure>
+				<ProjectExhibit
+					{project}
+					index={i}
+					onOpen={(trigger) => openGallery(project, trigger)}
+				/>
 
-				<div class="lg:col-span-6">
+				<div class="lg:col-span-5">
 					<p class="font-mono text-xs uppercase tracking-widest text-accent">
 						Project {pad(i)}{#if project.featured} · Featured{/if}
 					</p>
@@ -223,14 +214,15 @@
 								<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
 							</a>
 						{/if}
-						<button
+						<Button
 							type="button"
+							variant="link"
+							class="min-h-11 cursor-pointer px-0 font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
 							onclick={(event) => openGallery(project, event.currentTarget)}
-							class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
 						>
 							<EyeIcon class="size-4" aria-hidden="true" />
 							All screenshots
-						</button>
+						</Button>
 					</div>
 				</div>
 			</div>
