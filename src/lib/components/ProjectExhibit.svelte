@@ -22,6 +22,13 @@
 	const currentIndex = $derived(images.length > 0 ? Math.min(selected, images.length - 1) : 0);
 	const currentSrc = $derived(images[currentIndex] ?? null);
 
+	$effect(() => {
+		// Keep the toggle in range if images ever shrink below the selection.
+		if (toggleValue !== String(currentIndex) && images[Number(toggleValue)] === undefined) {
+			toggleValue = String(currentIndex);
+		}
+	});
+
 	function handleValueChange(value: string) {
 		if (!value) {
 			// A single toggle group can be deselected; keep the current plate.
@@ -48,7 +55,7 @@
 				onclick={(event) => onOpen(event.currentTarget)}
 				class="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
 			>
-				<span class="block w-full bg-white">
+				<span class="block min-h-48 w-full bg-white">
 					<SmartImage
 						src={currentSrc}
 						alt={images.length
@@ -75,7 +82,7 @@
 			{#each images as src, k (src)}
 				<ToggleGroup.Item
 					value={String(k)}
-					aria-label={'Show screenshot ' + (k + 1) + ' of ' + images.length + ' of ' + project.title}
+					aria-label={'Show screenshot ' + (k + 1) + ' of ' + images.length + ' from ' + project.title}
 					class={'h-16 w-24 shrink-0 items-stretch overflow-hidden p-1 ' +
 						(currentIndex === k ? 'ring-2 ring-accent' : '')}
 				>

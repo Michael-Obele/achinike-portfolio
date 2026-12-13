@@ -135,7 +135,7 @@
 							<span class="hidden max-w-56 shrink-0 truncate text-right font-mono text-xs uppercase tracking-wide text-muted-foreground lg:block">
 								{project.technologies.join(' · ')}
 							</span>
-							<span class="hidden aspect-[16/10] w-32 shrink-0 overflow-hidden rounded-sm border border-border bg-white md:block lg:w-40">
+							<span class="hidden aspect-[16/10] w-32 shrink-0 items-center overflow-hidden rounded-sm border border-border bg-white md:flex lg:w-40">
 								<SmartImage src={project.coverImageUrl} alt="" eager={i === 0} fit="contain" />
 							</span>
 						</a>
