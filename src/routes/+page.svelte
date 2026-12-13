@@ -1,67 +1,18 @@
 <script lang="ts">
-	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
 	import BookOpenIcon from '@lucide/svelte/icons/book-open';
-	import BriefcaseIcon from '@lucide/svelte/icons/briefcase';
-	import DatabaseIcon from '@lucide/svelte/icons/database';
-	import FileTextIcon from '@lucide/svelte/icons/file-text';
+	import EyeIcon from '@lucide/svelte/icons/eye';
 	import FolderGitIcon from '@lucide/svelte/icons/folder-git';
-	import GraduationCapIcon from '@lucide/svelte/icons/graduation-cap';
-	import MailIcon from '@lucide/svelte/icons/mail';
-	import SparklesIcon from '@lucide/svelte/icons/sparkles';
-	import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 	import GalleryDialog from '#lib/components/GalleryDialog.svelte';
-	import NumberTicker from '#lib/components/NumberTicker.svelte';
-	import ProjectCard from '#lib/components/ProjectCard.svelte';
 	import Reveal from '#lib/components/Reveal.svelte';
-	import RoleRotate from '#lib/components/RoleRotate.svelte';
 	import SmartImage from '#lib/components/SmartImage.svelte';
-	import { Button } from '#lib/components/ui/button';
-	import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '#lib/components/ui/card';
-	import { Separator } from '#lib/components/ui/separator';
 	import type { Project } from '#lib/server/seed';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const profile = $derived(data.profile);
-	const featuredProjects = $derived(
-		data.projects
-			.filter((p) => p.published && p.featured)
-			.sort((a, b) => a.sortOrder - b.sortOrder)
-	);
-	const moreProjects = $derived(
-		data.projects
-			.filter((p) => p.published && !p.featured)
-			.sort((a, b) => a.sortOrder - b.sortOrder)
-	);
-	const featuredCount = $derived(featuredProjects.length);
-
-	let featuredWrappers = $state<HTMLElement[]>([]);
-	let topmostStuck = $state(-1);
-
-	$effect(() => {
-		if (featuredProjects.length === 0) return;
-		function updateTopmostStuck() {
-			let topmost = -1;
-			featuredWrappers.forEach((wrapper, i) => {
-				if (!wrapper) return;
-				const stickyTop = 88 + i * 14;
-				const rect = wrapper.getBoundingClientRect();
-				if (rect.top <= stickyTop + 1 && rect.bottom > stickyTop) {
-					topmost = i;
-				}
-			});
-			topmostStuck = topmost;
-		}
-		updateTopmostStuck();
-		window.addEventListener('scroll', updateTopmostStuck, { passive: true });
-		window.addEventListener('resize', updateTopmostStuck, { passive: true });
-		return () => {
-			window.removeEventListener('scroll', updateTopmostStuck);
-			window.removeEventListener('resize', updateTopmostStuck);
-		};
-	});
+	const projects = $derived(data.projects);
 
 	let selectedProject = $state<Project | null>(null);
 	let dialogTrigger = $state<HTMLElement | null>(null);
@@ -74,6 +25,17 @@
 	function closeGallery() {
 		selectedProject = null;
 	}
+
+	function pad(index: number): string {
+		return String(index + 1).padStart(2, '0');
+	}
+
+	function descriptionLines(project: Project): string[] {
+		return project.description
+			.split('\n')
+			.map((line) => line.trim())
+			.filter(Boolean);
+	}
 </script>
 
 <svelte:head>
@@ -81,292 +43,325 @@
 	<meta name="description" content={profile.headline} />
 </svelte:head>
 
-<main id="top" class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-	<!-- Hero -->
-	<section class="py-14 sm:py-20" aria-labelledby="hero-name">
+<main id="content" class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+	<!-- Cover -->
+	<section aria-labelledby="hero-name" class="border-b-2 border-foreground/70 pb-12 pt-12 sm:pt-16">
 		<Reveal>
-			<p class="font-mono text-sm font-medium tracking-wide text-accent">
-				{profile.availability}
-			</p>
-			<h1 id="hero-name" class="mt-3 text-4xl font-bold leading-tight sm:text-5xl">
+			<div class="flex items-baseline justify-between gap-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+				<p>{profile.roleLines.join(' · ')}</p>
+				<p class="hidden text-right sm:block">{profile.availability}</p>
+			</div>
+			<h1 id="hero-name" class="mt-10 font-serif text-5xl font-semibold leading-[1.04] tracking-tight text-foreground sm:text-6xl">
 				{profile.name}
 			</h1>
-			<p class="mt-3 text-2xl font-semibold text-slate-300 sm:text-3xl">
-				<RoleRotate words={profile.roleLines} />
-			</p>
-			<p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+			<p class="mt-6 max-w-3xl font-serif text-2xl leading-snug text-foreground/90">
 				{profile.headline}
 			</p>
-			<div class="mt-8 flex flex-wrap gap-3">
-				<Button href="#work" size="lg" class="min-h-12 bg-accent text-accent-foreground hover:bg-accent/85">
-					View projects
-					<ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
-				</Button>
-				<Button href="#contact" size="lg" variant="outline" class="min-h-12">
-					<MailIcon data-icon="inline-start" aria-hidden="true" />
-					Get in touch
-				</Button>
+			<div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-2">
+				<a
+					href={`mailto:${profile.email}`}
+					class="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+				>
+					{profile.email}
+				</a>
+				<a
+					href={profile.githubUrl}
+					target="_blank"
+					rel="noreferrer"
+					class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+				>
+					<FolderGitIcon class="size-4" aria-hidden="true" />
+					GitHub
+					<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+				</a>
 				{#if profile.mediumUrl}
-					<Button
+					<a
 						href={profile.mediumUrl}
 						target="_blank"
 						rel="noreferrer"
-						size="lg"
-						variant="outline"
-						class="min-h-12"
+						class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
 					>
-						<BookOpenIcon data-icon="inline-start" aria-hidden="true" />
+						<BookOpenIcon class="size-4" aria-hidden="true" />
 						Medium
-						<ArrowUpRightIcon data-icon="inline-end" aria-hidden="true" />
-					</Button>
+						<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+					</a>
 				{/if}
+				<a
+					href="#work"
+					class="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+				>
+					Read the work
+				</a>
 			</div>
-
-			<dl class="mt-12 grid max-w-xl grid-cols-2 gap-4">
-				<div>
-					<dt class="order-2 mt-1 block text-sm text-muted-foreground">Featured projects</dt>
-					<dd class="font-mono text-3xl font-bold text-foreground">
-						<NumberTicker value={featuredCount} />
-					</dd>
-				</div>
-				<div>
-					<dt class="mt-1 block text-sm text-muted-foreground">Public repositories</dt>
-					<dd class="font-mono text-3xl font-bold text-foreground">
-						<NumberTicker value={27} />
-						<span class="block font-sans text-xs font-normal text-muted-foreground">
-							Public GitHub repositories, Dec 2026
-						</span>
-					</dd>
-				</div>
-			</dl>
 		</Reveal>
 	</section>
 
-	<Separator />
-
-	<!-- Featured work -->
-	<section id="work" class="scroll-mt-24 py-14 sm:py-16" aria-labelledby="work-title">
+	<!-- Contents -->
+	<section id="work" class="scroll-mt-24 py-12 sm:py-16" aria-labelledby="work-title">
 		<Reveal>
-			<div class="flex items-center gap-3">
-				<span class="flex size-11 items-center justify-center rounded-xl bg-slate-800 text-accent" aria-hidden="true">
-					<TrendingUpIcon class="size-5" />
-				</span>
-				<h2 id="work-title" class="text-3xl font-bold">Featured work</h2>
-			</div>
+			<p class="font-mono text-xs uppercase tracking-widest text-accent">Contents</p>
+			<h2 id="work-title" class="mt-2 font-serif text-3xl font-semibold text-foreground sm:text-4xl">
+				{projects.length} projects
+			</h2>
 			<p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-				{featuredProjects.length} featured portfolio project{featuredProjects.length === 1 ? '' : 's'} built with Power BI, DAX, Power Query and SQL. Open the
-				screenshots to see the dashboards, then follow the GitHub link for the full repository.
+				Each project is documented below with screenshots from the original dashboards.
+				Full repositories, queries, and write-ups are on GitHub.
 			</p>
 		</Reveal>
 
-		{#if featuredProjects.length === 0 && moreProjects.length === 0}
+		{#if projects.length === 0}
 			<p class="mt-8 text-muted-foreground">No projects published yet.</p>
 		{:else}
-			{#if featuredProjects.length > 0}
-				<div class="mt-10 space-y-10">
-					{#each featuredProjects as project, i (project.id)}
-						<div
-							bind:this={featuredWrappers[i]}
-							inert={i < topmostStuck}
-							class="sticky"
-							style="top: {88 + i * 14}px"
+			<ol class="mt-8">
+				{#each projects as project, i (project.id)}
+					<li class="border-t border-border last:border-b">
+						<a
+							href={`#${project.slug}`}
+							class="group flex min-h-11 items-center gap-4 py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:gap-6"
 						>
-							<ProjectCard {project} index={i} onSelect={openGallery} />
-						</div>
-					{/each}
-				</div>
-			{/if}
-
-			{#if moreProjects.length > 0}
-				<h3 id="more-work-title" class="mt-14 text-2xl font-bold">More work</h3>
-				<div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-					{#each moreProjects as project, i (project.id)}
-						<ProjectCard {project} index={i} onSelect={openGallery} />
-					{/each}
-				</div>
-			{/if}
+							<span class="w-8 shrink-0 font-mono text-sm text-muted-foreground">{pad(i)}</span>
+							<span class="min-w-0 flex-1">
+								<span class="block truncate font-serif text-xl font-semibold text-foreground underline-offset-4 group-hover:text-accent group-hover:underline sm:text-2xl">
+									{project.title}
+								</span>
+								{#if project.featured}
+									<span class="mt-1 block font-mono text-[11px] uppercase tracking-widest text-accent">
+										Featured
+									</span>
+								{/if}
+							</span>
+							<span class="hidden max-w-56 shrink-0 truncate text-right font-mono text-xs uppercase tracking-wide text-muted-foreground lg:block">
+								{project.technologies.join(' · ')}
+							</span>
+							<span class="hidden aspect-[16/10] w-32 shrink-0 overflow-hidden rounded-sm border border-border bg-white md:block lg:w-40">
+								<SmartImage src={project.coverImageUrl} alt="" eager={i === 0} />
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ol>
 		{/if}
 	</section>
 
-	<Separator />
+	<!-- Project exhibits -->
+	{#each projects as project, i (project.id)}
+		<article id={project.slug} class="scroll-mt-28 border-t border-border py-12 sm:py-14" aria-labelledby={`project-title-${i}`}>
+			<div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+				<figure class="lg:col-span-6">
+					<button
+						type="button"
+						aria-label={`View all screenshots of ${project.title}`}
+						onclick={(event) => openGallery(project, event.currentTarget)}
+						class="block w-full cursor-pointer rounded-md border border-border bg-white p-2 text-left shadow-sm transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+					>
+						<span class="block aspect-[16/10] w-full overflow-hidden bg-muted">
+							<SmartImage src={project.coverImageUrl} alt={`Cover screenshot of ${project.title}`} eager={i === 0} />
+						</span>
+					</button>
+					<figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-muted-foreground">
+						<span>Exhibit {pad(i)} — {project.title}</span>
+						<span>Click to enlarge</span>
+					</figcaption>
+				</figure>
 
-	<!-- Skills -->
-	<section id="skills" class="scroll-mt-24 py-14 sm:py-16" aria-labelledby="skills-title">
-		<Reveal>
-			<div class="flex items-center gap-3">
-				<span class="flex size-11 items-center justify-center rounded-xl bg-slate-800 text-accent" aria-hidden="true">
-					<DatabaseIcon class="size-5" />
-				</span>
-				<h2 id="skills-title" class="text-3xl font-bold">Skills</h2>
+				<div class="lg:col-span-6">
+					<p class="font-mono text-xs uppercase tracking-widest text-accent">
+						Project {pad(i)}{#if project.featured} · Featured{/if}
+					</p>
+					<h3 id={`project-title-${i}`} class="mt-2 font-serif text-3xl font-semibold leading-tight text-foreground">
+						{project.title}
+					</h3>
+					<p class="mt-4 text-lg leading-relaxed text-muted-foreground">{project.summary}</p>
+
+					{#if descriptionLines(project).length > 0}
+						<h4 class="mt-7 font-serif text-lg font-semibold text-foreground">What was done</h4>
+						<ul class="mt-3 space-y-2.5 leading-relaxed text-foreground/90">
+							{#each descriptionLines(project) as line}
+								<li class="flex gap-3">
+									<span class="mt-[0.65em] size-1.5 shrink-0 bg-accent" aria-hidden="true"></span>
+									<span>{line}</span>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+
+					<p class="mt-7 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+						<span class="sr-only">Technologies: </span>{project.technologies.join(' · ')}
+					</p>
+
+					<div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
+						<a
+							href={project.githubUrl}
+							target="_blank"
+							rel="noreferrer"
+							class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+						>
+							<FolderGitIcon class="size-4" aria-hidden="true" />
+							GitHub repository
+							<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+						</a>
+						{#if project.mediumUrl}
+							<a
+								href={project.mediumUrl}
+								target="_blank"
+								rel="noreferrer"
+								class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+							>
+								<BookOpenIcon class="size-4" aria-hidden="true" />
+								Read on Medium
+								<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+							</a>
+						{/if}
+						{#if project.liveUrl}
+							<a
+								href={project.liveUrl}
+								target="_blank"
+								rel="noreferrer"
+								class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+							>
+								Live dashboard
+								<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+							</a>
+						{/if}
+						<button
+							type="button"
+							onclick={(event) => openGallery(project, event.currentTarget)}
+							class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+						>
+							<EyeIcon class="size-4" aria-hidden="true" />
+							All screenshots
+						</button>
+					</div>
+				</div>
 			</div>
+		</article>
+	{/each}
+
+	<!-- Skills appendix -->
+	<section id="skills" class="scroll-mt-24 border-t border-border py-12 sm:py-16" aria-labelledby="skills-title">
+		<Reveal>
+			<p class="font-mono text-xs uppercase tracking-widest text-accent">Appendix</p>
+			<h2 id="skills-title" class="mt-2 font-serif text-3xl font-semibold text-foreground sm:text-4xl">Skills</h2>
 		</Reveal>
-		<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+		<dl class="mt-8">
 			{#each data.skillGroups as group (group.id)}
-				<Reveal>
-					<Card class="h-full border-slate-700 bg-card">
-						<CardHeader>
-							<CardTitle>{group.title}</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<ul class="space-y-2">
-								{#each group.items as item}
-									<li class="flex items-baseline gap-2 text-sm leading-relaxed text-muted-foreground">
-										<span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-										<span>{item}</span>
-									</li>
-								{/each}
-							</ul>
-						</CardContent>
-					</Card>
-				</Reveal>
+				<div class="grid gap-1 border-t border-border py-5 sm:grid-cols-[240px_1fr] sm:gap-8">
+					<dt class="font-serif text-xl font-semibold text-foreground">{group.title}</dt>
+					<dd class="leading-relaxed text-muted-foreground">{group.items.join(' · ')}</dd>
+				</div>
 			{/each}
-		</div>
+			<div class="border-t border-border"></div>
+		</dl>
 	</section>
 
-	<Separator />
-
-	<!-- Experience, education, strengths -->
-	<section id="experience" class="scroll-mt-24 py-14 sm:py-16" aria-labelledby="experience-title">
+	<!-- Background -->
+	<section id="experience" class="scroll-mt-24 border-t border-border py-12 sm:py-16" aria-labelledby="experience-title">
 		<Reveal>
-			<h2 id="experience-title" class="text-3xl font-bold">Experience and education</h2>
-			<p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">{profile.summary}</p>
+			<p class="font-mono text-xs uppercase tracking-widest text-accent">Background</p>
+			<h2 id="experience-title" class="mt-2 font-serif text-3xl font-semibold text-foreground sm:text-4xl">Experience and education</h2>
 		</Reveal>
-		<div class="mt-8 grid gap-5 md:grid-cols-3">
-			<Reveal>
-				<Card class="h-full border-slate-700 bg-card">
-					<CardHeader>
-						<CardTitle class="flex items-center gap-2 text-base">
-							<BriefcaseIcon class="size-5 text-accent" aria-hidden="true" />
-							Experience
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<ul class="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
-							{#each profile.experience as line}
-								<li>{line}</li>
-							{/each}
-						</ul>
-					</CardContent>
-				</Card>
-			</Reveal>
-			<Reveal>
-				<Card class="h-full border-slate-700 bg-card">
-					<CardHeader>
-						<CardTitle class="flex items-center gap-2 text-base">
-							<GraduationCapIcon class="size-5 text-accent" aria-hidden="true" />
-							Education
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<ul class="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
-							{#each profile.education as line}
-								<li>{line}</li>
-							{/each}
-						</ul>
-					</CardContent>
-				</Card>
-			</Reveal>
-			<Reveal>
-				<Card class="h-full border-slate-700 bg-card">
-					<CardHeader>
-						<CardTitle class="flex items-center gap-2 text-base">
-							<SparklesIcon class="size-5 text-accent" aria-hidden="true" />
-							Strengths
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<ul class="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
-							{#each profile.strengths as line}
-								<li>{line}</li>
-							{/each}
-						</ul>
-					</CardContent>
-				</Card>
-			</Reveal>
+		<div class="mt-8 grid gap-10 lg:grid-cols-12">
+			<p class="font-serif text-xl leading-relaxed text-foreground/90 lg:col-span-5">{profile.summary}</p>
+			<div class="grid gap-8 sm:grid-cols-3 lg:col-span-7">
+				<div>
+					<h3 class="border-t border-border pt-4 font-serif text-lg font-semibold text-foreground">Experience</h3>
+					<ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+						{#each profile.experience as line}
+							<li>{line}</li>
+						{/each}
+					</ul>
+				</div>
+				<div>
+					<h3 class="border-t border-border pt-4 font-serif text-lg font-semibold text-foreground">Education</h3>
+					<ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+						{#each profile.education as line}
+							<li>{line}</li>
+						{/each}
+					</ul>
+				</div>
+				<div>
+					<h3 class="border-t border-border pt-4 font-serif text-lg font-semibold text-foreground">Strengths</h3>
+					<ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+						{#each profile.strengths as line}
+							<li>{line}</li>
+						{/each}
+					</ul>
+				</div>
+			</div>
 		</div>
 	</section>
 
 	{#if data.articles.length > 0}
-		<Separator />
-		<section id="articles" class="scroll-mt-24 py-14 sm:py-16" aria-labelledby="articles-title">
+		<section id="articles" class="scroll-mt-24 border-t border-border py-12 sm:py-16" aria-labelledby="articles-title">
 			<Reveal>
-				<div class="flex items-center gap-3">
-					<span class="flex size-11 items-center justify-center rounded-xl bg-slate-800 text-accent" aria-hidden="true">
-						<FileTextIcon class="size-5" />
-					</span>
-					<h2 id="articles-title" class="text-3xl font-bold">Articles</h2>
-				</div>
+				<p class="font-mono text-xs uppercase tracking-widest text-accent">Writing</p>
+				<h2 id="articles-title" class="mt-2 font-serif text-3xl font-semibold text-foreground sm:text-4xl">Articles</h2>
 			</Reveal>
-			<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="mt-8">
 				{#each data.articles as article (article.id)}
-					<Reveal>
-						<Card class="flex h-full flex-col overflow-hidden border-slate-700 bg-card">
-							{#if article.imageUrl}
-								<div class="aspect-[16/9] overflow-hidden bg-slate-900">
-									<SmartImage src={article.imageUrl} alt={`Image for ${article.title}`} fallbackHint="Article image unavailable — open the article to view it." />
-								</div>
+					<a
+						href={article.url}
+						target="_blank"
+						rel="noreferrer"
+						class="group grid items-baseline gap-1 border-t border-border py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:grid-cols-[130px_1fr_auto] sm:gap-6"
+					>
+						<span class="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+							{article.publishedOn ?? article.source}
+						</span>
+						<span>
+							<span class="block font-serif text-xl font-semibold text-foreground underline-offset-4 group-hover:text-accent group-hover:underline">
+								{article.title}
+							</span>
+							{#if article.excerpt}
+								<span class="mt-1 line-clamp-2 block leading-relaxed text-muted-foreground">{article.excerpt}</span>
 							{/if}
-							<CardHeader>
-								<CardTitle class="leading-snug">{article.title}</CardTitle>
-								<p class="pt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-									{article.source}{#if article.publishedOn} · {article.publishedOn}{/if}
-								</p>
-							</CardHeader>
-							<CardContent class="flex-1">
-								<p class="line-clamp-4 text-sm leading-relaxed text-muted-foreground">{article.excerpt}</p>
-							</CardContent>
-							<CardFooter>
-								<Button href={article.url} target="_blank" rel="noreferrer" variant="outline" class="min-h-11">
-									Read article
-									<ArrowUpRightIcon data-icon="inline-end" aria-hidden="true" />
-								</Button>
-							</CardFooter>
-						</Card>
-					</Reveal>
+						</span>
+						<span class="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+							{article.source}
+							<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+						</span>
+					</a>
 				{/each}
+				<div class="border-t border-border"></div>
 			</div>
 		</section>
 	{/if}
 
-	<Separator />
-
 	<!-- Contact -->
-	<section id="contact" class="scroll-mt-24 py-14 sm:py-16" aria-labelledby="contact-title">
+	<section id="contact" class="scroll-mt-24 border-t-2 border-foreground/70 py-14 sm:py-20" aria-labelledby="contact-title">
 		<Reveal>
-			<h2 id="contact-title" class="text-3xl font-bold">Get in touch</h2>
-			<p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-				Send an email or browse the repositories on GitHub.
-			</p>
-			<div class="mt-7 flex flex-wrap gap-3">
-				<Button href={`mailto:${profile.email}`} size="lg" class="min-h-12 bg-accent text-accent-foreground hover:bg-accent/85">
-					<MailIcon data-icon="inline-start" aria-hidden="true" />
+			<p class="font-mono text-xs uppercase tracking-widest text-accent">Contact</p>
+			<h2 id="contact-title" class="mt-3 font-serif text-4xl font-semibold text-foreground sm:text-5xl">Get in touch</h2>
+			<p class="mt-8">
+				<a
+					href={`mailto:${profile.email}`}
+					class="break-all font-serif text-2xl font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-8 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-3xl"
+				>
 					{profile.email}
-				</Button>
-				<Button
+				</a>
+			</p>
+			<div class="mt-6 flex flex-wrap gap-x-7 gap-y-2">
+				<a
 					href={profile.githubUrl}
 					target="_blank"
 					rel="noreferrer"
-					size="lg"
-					variant="outline"
-					class="min-h-12"
+					class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
 				>
-					<FolderGitIcon data-icon="inline-start" aria-hidden="true" />
+					<FolderGitIcon class="size-4" aria-hidden="true" />
 					GitHub
-					<ArrowUpRightIcon data-icon="inline-end" aria-hidden="true" />
-				</Button>
+					<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+				</a>
 				{#if profile.mediumUrl}
-					<Button
+					<a
 						href={profile.mediumUrl}
 						target="_blank"
 						rel="noreferrer"
-						size="lg"
-						variant="outline"
-						class="min-h-12"
+						class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
 					>
-						<BookOpenIcon data-icon="inline-start" aria-hidden="true" />
+						<BookOpenIcon class="size-4" aria-hidden="true" />
 						Medium
-						<ArrowUpRightIcon data-icon="inline-end" aria-hidden="true" />
-					</Button>
+						<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />
+					</a>
 				{/if}
 			</div>
 		</Reveal>

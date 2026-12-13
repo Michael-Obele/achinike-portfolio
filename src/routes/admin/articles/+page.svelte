@@ -21,7 +21,7 @@
 	<title>Edit articles | Achinike Portfolio dashboard</title>
 </svelte:head>
 
-<Card class="border-slate-700 bg-card">
+<Card class="border-border bg-card">
 	<CardHeader>
 		<CardTitle>Articles</CardTitle>
 		<p class="text-sm text-muted-foreground">
@@ -29,7 +29,7 @@
 		</p>
 	</CardHeader>
 	<CardContent class="space-y-8">
-		<details class="rounded-xl border border-slate-700 p-4">
+		<details class="rounded-xl border border-border p-4">
 			<summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium">
 				<PlusIcon class="size-5 text-accent" aria-hidden="true" />
 				Add a new article
@@ -72,7 +72,7 @@
 
 			<div class="space-y-4">
 				{#each data.articles as article (article.id)}
-					<details class="rounded-xl border border-slate-700 p-4">
+					<details class="rounded-xl border border-border p-4">
 						<summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium">
 							<span>{article.title}</span>
 							<Badge variant={article.published ? 'secondary' : 'outline'}>

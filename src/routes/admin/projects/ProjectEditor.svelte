@@ -188,7 +188,7 @@
 		/>
 		<FieldErrors id="{prefix}-cover-errors" issues={form.fields.coverImageUrl.issues()} />
 		{#if coverPreview}
-			<div class="aspect-[16/10] w-full max-w-md overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
+			<div class="aspect-[16/10] w-full max-w-md overflow-hidden rounded-xl border border-border bg-muted">
 				<SmartImage src={coverPreview} alt="" fallbackHint="Check the image URL — preview unavailable." />
 			</div>
 		{/if}
@@ -201,7 +201,7 @@
 		{#if galleryLines.length > 0}
 			<div class="flex flex-wrap gap-3">
 				{#each galleryLines as url, i (url + i)}
-					<div class="h-20 w-32 overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
+					<div class="h-20 w-32 overflow-hidden rounded-lg border border-border bg-muted">
 						<SmartImage src={url} alt="" fallbackHint="Check the image URL — preview unavailable." />
 					</div>
 				{/each}

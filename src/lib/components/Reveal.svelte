@@ -48,7 +48,7 @@
 	}
 	.reveal-armed {
 		opacity: 0;
-		transform: translateY(16px);
+		transform: translateY(8px);
 	}
 	.reveal-armed.reveal-visible {
 		opacity: 1;

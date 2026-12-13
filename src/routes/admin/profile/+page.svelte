@@ -73,7 +73,7 @@
 	<title>Edit profile | Achinike Portfolio dashboard</title>
 </svelte:head>
 
-<Card class="border-slate-700 bg-card">
+<Card class="border-border bg-card">
 	<CardHeader>
 		<CardTitle>Edit profile</CardTitle>
 		<p class="text-sm text-muted-foreground">

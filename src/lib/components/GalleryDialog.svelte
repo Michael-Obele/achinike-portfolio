@@ -50,7 +50,7 @@
 
 <dialog
 	bind:this={dialog}
-	class="w-[min(56rem,calc(100vw-2rem))] max-w-none rounded-2xl border border-slate-700 bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/70"
+	class="w-[min(56rem,calc(100vw-2rem))] max-w-none rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/70"
 	aria-labelledby="gallery-title"
 	onclose={handleClose}
 	onclick={handleBackdropClick}
@@ -112,7 +112,7 @@
 			<div class="mt-6 grid gap-4 sm:grid-cols-2">
 				{#each images as src, i (src + i)}
 					<figure>
-						<div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
+						<div class="aspect-[16/10] overflow-hidden rounded-xl border border-border bg-muted">
 							<SmartImage {src} alt={`Screenshot ${i + 1} of ${project.title}`} />
 						</div>
 						<figcaption class="mt-1.5 text-xs text-muted-foreground">

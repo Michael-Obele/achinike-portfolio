@@ -145,7 +145,7 @@
 		/>
 		<FieldErrors id="{prefix}-image-errors" issues={form.fields.imageUrl.issues()} />
 		{#if imagePreview}
-			<div class="aspect-[16/9] w-full max-w-md overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
+			<div class="aspect-[16/9] w-full max-w-md overflow-hidden rounded-xl border border-border bg-muted">
 				<SmartImage src={imagePreview} alt="" fallbackHint="Check the image URL — preview unavailable." />
 			</div>
 		{/if}

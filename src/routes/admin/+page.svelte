@@ -17,28 +17,28 @@
 </svelte:head>
 
 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-	<Card class="border-slate-700 bg-card">
+	<Card class="border-border bg-card">
 		<CardHeader><CardTitle class="text-base">Projects</CardTitle></CardHeader>
 		<CardContent>
 			<p class="font-mono text-3xl font-bold">{data.projects.length}</p>
 			<p class="mt-1 text-sm text-muted-foreground">{publishedProjects} published</p>
 		</CardContent>
 	</Card>
-	<Card class="border-slate-700 bg-card">
+	<Card class="border-border bg-card">
 		<CardHeader><CardTitle class="text-base">Articles</CardTitle></CardHeader>
 		<CardContent>
 			<p class="font-mono text-3xl font-bold">{data.articles.length}</p>
 			<p class="mt-1 text-sm text-muted-foreground">{publishedArticles} published</p>
 		</CardContent>
 	</Card>
-	<Card class="border-slate-700 bg-card">
+	<Card class="border-border bg-card">
 		<CardHeader><CardTitle class="text-base">Skill groups</CardTitle></CardHeader>
 		<CardContent>
 			<p class="font-mono text-3xl font-bold">{data.skillGroups.length}</p>
 			<p class="mt-1 text-sm text-muted-foreground">shown on the public site</p>
 		</CardContent>
 	</Card>
-	<Card class="border-slate-700 bg-card">
+	<Card class="border-border bg-card">
 		<CardHeader><CardTitle class="text-base">Content source</CardTitle></CardHeader>
 		<CardContent>
 			<Badge variant={data.source === 'db' ? 'default' : 'secondary'} class="gap-1.5 py-1">

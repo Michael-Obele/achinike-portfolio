@@ -68,7 +68,7 @@
 	<title>Edit skills | Achinike Portfolio dashboard</title>
 </svelte:head>
 
-<Card class="border-slate-700 bg-card">
+<Card class="border-border bg-card">
 	<CardHeader>
 		<CardTitle>Skill groups</CardTitle>
 		<p class="text-sm text-muted-foreground">
@@ -80,7 +80,7 @@
 			<input {...saveSkills.fields.groupsJson.as('hidden', groupsJson)} />
 
 			{#each groups as group, i (i)}
-				<fieldset class="space-y-4 rounded-xl border border-slate-700 p-4">
+				<fieldset class="space-y-4 rounded-xl border border-border p-4">
 					<legend class="px-2 text-sm font-medium text-muted-foreground">
 						Group {i + 1}
 					</legend>

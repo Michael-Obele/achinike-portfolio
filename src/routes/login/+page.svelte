@@ -45,7 +45,7 @@
 </svelte:head>
 
 <main class="mx-auto flex min-h-[70vh] w-full max-w-md items-center px-4 py-16 sm:px-6">
-	<Card class="w-full border-slate-700 bg-card">
+	<Card class="w-full border-border bg-card">
 		<CardHeader>
 			<CardTitle class="flex items-center gap-2">
 				<ShieldIcon class="size-5 text-accent" aria-hidden="true" />

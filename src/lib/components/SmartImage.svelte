@@ -43,7 +43,7 @@
 		role={alt ? 'img' : undefined}
 		aria-label={alt ? alt : undefined}
 		aria-hidden={alt ? undefined : true}
-		class="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-800 to-slate-900 p-4 text-center text-muted-foreground {className}"
+		class="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted p-4 text-center text-muted-foreground {className}"
 	>
 		<ImageIcon class="size-8 shrink-0" aria-hidden="true" />
 		<span class="text-sm font-medium text-foreground">{fallbackHint}</span>
